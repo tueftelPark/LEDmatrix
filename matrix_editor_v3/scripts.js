@@ -273,6 +273,8 @@
                     code = converter.patternsToCodeUint64Array(patterns);
                 }
                 $output.value = code;
+            } else {
+                $output.value = '';
             }
         }
 
@@ -1057,15 +1059,20 @@
         }
 
         // ---------- Play ----------
+        function stopPlayback() {
+            if (!playInterval) return;
+            document.getElementById('play-button-stop').style.display = 'none';
+            document.getElementById('play-button-play').style.display = '';
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+
         document.getElementById('play-button').addEventListener('click', function () {
             var $playIcon = document.getElementById('play-button-play');
             var $stopIcon = document.getElementById('play-button-stop');
 
             if (playInterval) {
-                $stopIcon.style.display = 'none';
-                $playIcon.style.display = '';
-                clearInterval(playInterval);
-                playInterval = null;
+                stopPlayback();
             } else {
                 $stopIcon.style.display = '';
                 $playIcon.style.display = 'none';
@@ -1081,6 +1088,67 @@
                     hexInputToLeds();
                 }, parseInt(document.getElementById('play-delay-input').value, 10) || 500);
             }
+        });
+
+        // ---------- Ganzen Editor zurücksetzen ----------
+        // Setzt alles auf den Stand eines frisch geöffneten Editors. "Meine Filme" und
+        // Favoriten nur auf Wunsch, damit eine Gruppe ihre Filme nicht aus Versehen verliert.
+        function resetEditor(alsoSaved) {
+            stopPlayback();
+            setPipetteActive(false);
+
+            $frames.innerHTML = '';
+            $hexInput.value = patternToHexInputValue('ff'.repeat(64));
+            hexInputToLeds();
+            $byteArraysCheckbox.checked = false;
+            document.getElementById('play-delay-input').value = 500;
+            setDrawColor(0);
+            processToSave(null); // Code, Bilderzähler und URL leeren
+
+            if (alsoSaved) {
+                movies = [null, null, null, null, null, null];
+                saveMovies();
+                renderMovieSlots();
+                favorites = [null, null, null, null, null];
+                saveFavorites();
+                renderFavorites();
+            }
+
+            try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) { /* ignore */ }
+            if (window.history && history.replaceState) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+
+            var $autosaveToast = document.getElementById('autosave-toast');
+            if ($autosaveToast) $autosaveToast.remove();
+            showImportToast(alsoSaved
+                ? '✓ Editor zurückgesetzt – auch Filme und Favoriten gelöscht'
+                : '✓ Editor zurückgesetzt', false);
+        }
+
+        var $resetDialog = document.getElementById('reset-dialog');
+        var $resetSavedCheckbox = document.getElementById('reset-saved-checkbox');
+
+        document.getElementById('reset-editor-button').addEventListener('click', function () {
+            $resetSavedCheckbox.checked = false;
+            if ($resetDialog && typeof $resetDialog.showModal === 'function') {
+                $resetDialog.showModal();
+                document.getElementById('reset-cancel-button').focus();
+            } else if (window.confirm('Ganzen Editor zurücksetzen? Alle Bilder und der Code werden gelöscht.')) {
+                resetEditor(false);
+            }
+        });
+
+        // Bewusst ohne <form method="dialog">: das Absenden wurde nach einem Klick
+        // auf eine Vorlage (Hash-Navigation) teils verschluckt. Esc schliesst ohne Reset.
+        document.getElementById('reset-cancel-button').addEventListener('click', function () {
+            $resetDialog.close();
+        });
+
+        document.getElementById('reset-confirm-button').addEventListener('click', function () {
+            var alsoSaved = $resetSavedCheckbox.checked;
+            $resetDialog.close();
+            resetEditor(alsoSaved);
         });
 
         window.addEventListener('hashchange', function () {

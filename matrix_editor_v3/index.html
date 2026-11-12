@@ -14,7 +14,7 @@
         }
     </style>
     <link rel="icon" type="image/svg+xml" href="tp-logo.svg">
-    <link rel="stylesheet" href="styles.css?1">
+    <link rel="stylesheet" href="styles.css?2">
 </head>
 
 <body class="red-leds plain-theme">
@@ -37,6 +37,11 @@
         Datei öffnen
     </button>
     <input id="open-code-input" type="file" accept=".h,.txt,.ino,.c,.cpp,text/plain" style="display:none;">
+
+    <button id="reset-editor-button" type="button" title="Ganzen Editor zurücksetzen – z. B. für die nächste Gruppe">
+        <svg class="icon" viewBox="0 0 16 16" style="width:16px;height:16px;"><path d="M8 2.5a5.5 5.5 0 11-5.2 3.7l1.6.6A3.8 3.8 0 108 4.2V6L4.8 3.4 8 .8v1.7z"/></svg>
+        Zurücksetzen
+    </button>
 
     <div id="movie-slots" style="display:flex; align-items:center; gap:6px;" title="Leeren Platz anklicken = aktuelle Animation speichern. Belegten Platz anklicken = Film laden. Rechtsklick = Platz löschen.">
         <span class="navbar-text" style="white-space:nowrap;">Meine Filme</span>
@@ -203,6 +208,21 @@
     </div>
 </div>
 
-<script src="scripts.js?1"></script>
+<dialog id="reset-dialog">
+    <div>
+        <h3>Editor zurücksetzen?</h3>
+        <p>Alle Bilder der Animation, die Zeichenfläche und der Programmier-Code werden gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+        <label class="reset-option">
+            <input type="checkbox" id="reset-saved-checkbox">
+            Auch „Meine Filme“ und Favoriten löschen
+        </label>
+        <div class="reset-dialog-buttons">
+            <button id="reset-cancel-button" type="button">Abbrechen</button>
+            <button id="reset-confirm-button" type="button">Zurücksetzen</button>
+        </div>
+    </div>
+</dialog>
+
+<script src="scripts.js?2"></script>
 </body>
 </html>
